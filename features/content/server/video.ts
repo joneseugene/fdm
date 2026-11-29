@@ -22,6 +22,8 @@ export type VideoCheck = {
   title: string | null;
   /** YouTube channels only. */
   live: "live" | "upcoming" | "offline" | null;
+  /** The link is valid but probably won't play for visitors. */
+  warning?: string | null;
 };
 
 const HEADERS = {
@@ -124,6 +126,23 @@ export async function checkVideoLink(input: string): Promise<VideoCheck> {
 
   if (embed.kind === "youtube-video") return { url, converted, kind: embed.kind, title: await checkYouTubeVideo(url), live: null };
   if (embed.kind === "youtube-channel") return { url, converted, kind: embed.kind, ...(await checkYouTubeChannel(url)) };
-  // Facebook can't be checked without a Facebook app; the preview shows the result.
+  if (embed.kind === "facebook-video") {
+    // Save the clean link Facebook's player accepts (drops ?ref=… and the like).
+    const clean = new URL(embed.src).searchParams.get("href") ?? url;
+    const page = await get(embed.src);
+    // A playable video loads Facebook's full player; an error page doesn't.
+    const playable = /oz_www_pdash|checkAutoplayableBeforePlaying/.test(page.body);
+    return {
+      url: clean,
+      converted: clean !== input.trim(),
+      kind: embed.kind,
+      title: null,
+      live: null,
+      warning: playable
+        ? null
+        : "Facebook won't play this video on other websites. Check that it is set to Public (not Friends) and posted from a Page, and that the live stream hasn't been deleted.",
+    };
+  }
+  // Facebook Pages can't be checked without a Facebook app; the preview shows the result.
   return { url, converted, kind: embed.kind, title: null, live: null };
 }

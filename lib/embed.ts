@@ -45,14 +45,17 @@ function facebookEmbed(u: URL): VideoEmbed | null {
     return null;
   }
 
-  const video =
-    (parts[0] === "watch" && u.searchParams.get("v")) ||
-    (parts[0] === "reel" && parts[1]) ||
-    (parts[1] === "videos" && parts.at(-1) && /^\d+$/.test(parts.at(-1)!) ? parts.at(-1) : null) ||
-    (parts[0] === "video.php" && u.searchParams.get("v"));
-  if (video) {
+  // Facebook's player only understands some link shapes (watch/live/?v=… shows
+  // "Video unavailable"), so every video link is rewritten to one it accepts.
+  const v = u.searchParams.get("v");
+  const last = parts.at(-1) ?? "";
+  const href =
+    (["watch", "video.php"].includes(parts[0]) && v && /^\d+$/.test(v) && `https://www.facebook.com/watch/?v=${v}`) ||
+    (parts[0] === "reel" && /^\d+$/.test(parts[1] ?? "") && `https://www.facebook.com/reel/${parts[1]}`) ||
+    (parts[1] === "videos" && /^\d+$/.test(last) && `https://www.facebook.com/${parts[0]}/videos/${last}/`);
+  if (href) {
     const embed = new URL("https://www.facebook.com/plugins/video.php");
-    embed.searchParams.set("href", `https://www.facebook.com${u.pathname}${u.search}`);
+    embed.searchParams.set("href", href);
     embed.searchParams.set("show_text", "false");
     embed.searchParams.set("width", "1280");
     return { kind: "facebook-video", src: embed.toString() };

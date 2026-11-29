@@ -90,7 +90,7 @@ export function LiveVideoField({ name }: { name: string }) {
       if (saved !== link) {
         form.setValue(name, saved, { shouldDirty: true, shouldValidate: true });
         setPreviewUrl(saved);
-        toast.success("Link converted so it can be shown on the website.");
+        toast.success("Link tidied up so it plays on the website.");
       } else {
         form.clearErrors(name);
       }
@@ -146,7 +146,7 @@ export function LiveVideoField({ name }: { name: string }) {
           )}
         >
           <div className="flex flex-wrap items-center gap-2 font-medium">
-            {ok ? (
+            {ok && !ok.warning ? (
               <CheckCircle2 className="size-4 text-emerald-600" aria-hidden />
             ) : (
               <Info className="size-4 text-muted-foreground" aria-hidden />
@@ -158,8 +158,14 @@ export function LiveVideoField({ name }: { name: string }) {
                 {LIVE_BADGE[ok.live].label}
               </Badge>
             )}
-            {ok && <span className="font-normal text-muted-foreground">· link works</span>}
+            {ok && !ok.warning && <span className="font-normal text-muted-foreground">· link works</span>}
           </div>
+          {ok?.warning && (
+            <p className="flex gap-2 rounded-md bg-amber-500/10 p-2 text-amber-800 dark:text-amber-300">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {ok.warning}
+            </p>
+          )}
           {ok?.title && <p className="truncate text-muted-foreground">“{ok.title}”</p>}
           <p className="text-muted-foreground">{KIND[kind].how}</p>
         </div>
