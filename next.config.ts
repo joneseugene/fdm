@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { DEVICE_SIZES } from "./lib/images";
+
 /** Uploaded images are served from this project's Supabase storage bucket. */
 const supabaseHost = (() => {
   try {
@@ -21,6 +23,8 @@ const nextConfig: NextConfig = {
     // Uploaded files get new, random names on every upload and never change,
     // so optimized copies can be cached for a year.
     minimumCacheTTL: 60 * 60 * 24 * 365,
+    // Stops at 2560: no stored image is wider (see lib/images.ts).
+    deviceSizes: DEVICE_SIZES,
   },
 
   experimental: {

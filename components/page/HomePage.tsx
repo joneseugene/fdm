@@ -8,12 +8,14 @@ import { Footer } from "@/components/Footer";
 import { LiveProvider, WatchLiveButton } from "@/components/LiveModal";
 import { Navbar } from "@/components/Navbar";
 import { ScriptureCard } from "@/components/ScriptureCard";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ServiceCard } from "@/components/ServiceCard";
 import { SocialIcon } from "@/components/SocialIcon";
-import { VideoFrame } from "@/components/VideoFrame";
+import { LivePlayer } from "@/components/LivePlayer";
 import type { SiteContent } from "@/features/content/schemas";
 import { toVideoEmbed } from "@/lib/embed";
+import { HERO_SIZES } from "@/lib/images";
 import { cn } from "@/utils/twMerge";
 
 /**
@@ -48,7 +50,8 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
             alt={hero.imageAlt}
             fill
             preload
-            sizes="100vw"
+            sizes={HERO_SIZES}
+            fetchPriority="high"
             placeholder={hero.image.blurDataURL ? "blur" : "empty"}
             blurDataURL={hero.image.blurDataURL || undefined}
             className="object-cover"
@@ -105,8 +108,8 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
                   embed.kind === "facebook-page" ? "max-w-[500px]" : "max-w-3xl",
                 )}
               >
-                {/* Lazy: the player's scripts don't compete with the hero. */}
-                <VideoFrame embed={embed} title={live.title} lazy />
+                {/* The player loads on click, so its scripts never slow the page down. */}
+                <LivePlayer embed={embed} title={live.title} poster={hero.image} cta={hero.primaryCta || "Watch live"} />
               </div>
 
               {live.note && <p className="mt-6 text-center text-sm text-muted-foreground">{live.note}</p>}
@@ -287,6 +290,7 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
           footer={content.footer}
           year={year}
         />
+        <ScrollToTop />
       </div>
     </LiveProvider>
   );

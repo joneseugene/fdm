@@ -72,7 +72,7 @@ function LiveModal({ embed, title, onClose }: { embed: VideoEmbed; title: string
             <X className="h-5 w-5" />
           </button>
         </div>
-        <VideoFrame embed={embed} title={title} className={embed.kind === "facebook-page" ? "h-[min(600px,80svh)]" : undefined} />
+        <VideoFrame embed={embed} title={title} autoplay className={embed.kind === "facebook-page" ? "h-[min(600px,80svh)]" : undefined} />
       </div>
     </div>
   );

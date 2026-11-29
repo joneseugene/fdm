@@ -8,6 +8,7 @@ import { defineAction } from "@/server/core/action";
 import { logger } from "@/server/core/logger";
 import { serverEnv } from "@/server/env";
 import { reviewNoteSchema, SECTION_KEYS, type ImageAsset } from "./schemas";
+import { DEVICE_SIZES } from "@/lib/images";
 import { recordActivity } from "@/server/activity";
 import { deleteDraft, draftAuthor, returnDraft, saveDraft } from "./server/drafts";
 import { resetSection, saveSection } from "./server/service";
@@ -107,11 +108,9 @@ export const checkVideoLinkAction = defineAction({
  * it changes, so its resized copies are already cached when visitors arrive.
  * Best effort: failures only mean the first visitor waits a little.
  */
-const HERO_WIDTHS = [640, 828, 1080, 1200, 1920, 2048];
-
 async function warmImage(src: string) {
   await Promise.all(
-    HERO_WIDTHS.map(async (w) => {
+    DEVICE_SIZES.map(async (w) => {
       const url = new URL("/_next/image", serverEnv.APP_URL);
       url.searchParams.set("url", src);
       url.searchParams.set("w", String(w));

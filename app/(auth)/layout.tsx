@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { getSiteContent } from "@/features/content/server/service";
+import { HERO_SIZES_SIGN_IN } from "@/lib/images";
 
 /**
  * Sign-in, password recovery and joining. Wide screens: the ministry's hero
@@ -22,7 +23,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           src={hero.image.src}
           alt=""
           fill
-          sizes="55vw"
+          preload
+          fetchPriority="high"
+          sizes={HERO_SIZES_SIGN_IN}
           placeholder={hero.image.blurDataURL ? "blur" : "empty"}
           blurDataURL={hero.image.blurDataURL || undefined}
           className="object-cover opacity-60"
