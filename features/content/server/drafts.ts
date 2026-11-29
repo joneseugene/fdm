@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recordActivity } from "@/server/activity";
 import { logger } from "@/server/core/logger";
 import { check, db, rows } from "@/server/db";
 import { sendEmail } from "@/server/email";
@@ -90,7 +91,20 @@ export async function saveDraft(key: SectionKey, raw: unknown, userId: string, f
       ),
   );
 
+  await recordActivity({ actorId: userId, action: forReview ? "content.submitted" : "content.draft_saved", section: key });
   if (forReview) await notifyReviewers(key, userId);
+}
+
+/** Who wrote a section's draft (the submitter, else the last editor). */
+export async function draftAuthor(key: SectionKey): Promise<string | null> {
+  const row = check(
+    await db()
+      .from("section_drafts")
+      .select("submitted_by, updated_by")
+      .eq("key", key)
+      .maybeSingle<{ submitted_by: string | null; updated_by: string | null }>(),
+  );
+  return row?.submitted_by ?? row?.updated_by ?? null;
 }
 
 export async function deleteDraft(key: SectionKey) {
@@ -108,6 +122,13 @@ export async function returnDraft(key: SectionKey, note: string, reviewerId: str
       .select("submitted_by")
       .returns<Array<{ submitted_by: string | null }>>(),
   );
+  await recordActivity({
+    actorId: reviewerId,
+    action: "content.returned",
+    section: key,
+    subjectId: row?.submitted_by ?? undefined,
+    meta: { note },
+  });
   if (row?.submitted_by && row.submitted_by !== reviewerId) {
     const who = await people([row.submitted_by, reviewerId]);
     const author = who.get(row.submitted_by);

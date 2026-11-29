@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, KeyRound, Mail, MailCheck, ShieldAlert } from "lucide-react";
 
 import { PasswordInput } from "@/components/admin/password-input";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { routes } from "@/config/routes";
 import { useAction } from "@/hooks/use-action";
 import { changePasswordAction, requestPasswordResetAction, resetPasswordAction } from "../actions";
+import { AuthHeading, IconInput, PasswordChecklist } from "./auth-ui";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -24,60 +24,138 @@ import {
 
 const PASSWORD_HINT = "At least 8 characters, with a letter and a number.";
 
-function Done({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="grid justify-items-center gap-3 text-center">
-      <CheckCircle2 className="size-10 text-primary" aria-hidden />
-      <p className="font-medium">{title}</p>
-      <div className="text-sm text-muted-foreground">{children}</div>
-    </div>
-  );
+const BIG = "h-11 rounded-xl bg-card";
+const RESEND_AFTER_SECONDS = 30;
+
+const BackToSignIn = () => (
+  <Link
+    href={routes.login}
+    className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+  >
+    <ArrowLeft className="size-4" aria-hidden /> Back to sign in
+  </Link>
+);
+
+/** A countdown: `start(seconds)` begins it; returns the seconds left. */
+function useCountdown() {
+  const [clock, setClock] = useState({ until: 0, now: 0 });
+  useEffect(() => {
+    if (clock.until <= Date.now()) return;
+    const t = setInterval(() => setClock((c) => ({ ...c, now: Date.now() })), 500);
+    return () => clearInterval(t);
+  }, [clock.until]);
+  const start = (seconds: number) => {
+    const now = Date.now();
+    setClock({ until: now + seconds * 1000, now });
+  };
+  return [Math.max(0, Math.ceil((clock.until - clock.now) / 1000)), start] as const;
 }
 
 export function ForgotPasswordForm() {
-  const [sent, setSent] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resendIn, startCountdown] = useCountdown();
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: "" },
   });
-  const request = useAction(requestPasswordResetAction, { form, onSuccess: () => setSent(true) });
+  const request = useAction(requestPasswordResetAction, {
+    form,
+    onSuccess: (_, input) => {
+      setSentTo(input.email);
+      startCountdown(RESEND_AFTER_SECONDS);
+    },
+  });
 
-  if (sent) {
+  if (sentTo) {
     return (
-      <Done title="Check your email">
-        If an account exists for {form.getValues("email")}, we&apos;ve sent a link to reset the password. It
-        expires in 30 minutes.{" "}
-        <Link href={routes.login} className="font-medium text-foreground underline-offset-4 hover:underline">
-          Back to sign in
-        </Link>
-      </Done>
+      <div className="grid gap-8">
+        <AuthHeading
+          icon={MailCheck}
+          title="Check your inbox"
+          description={
+            <>
+              If an account exists for <strong className="font-semibold text-foreground">{sentTo}</strong>, we&apos;ve
+              sent a link to choose a new password.
+            </>
+          }
+        />
+        <ul className="grid gap-3 rounded-2xl border bg-card p-4 text-sm">
+          <li className="flex gap-3">
+            <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span>The link works for 30 minutes and only once.</span>
+          </li>
+          <li className="flex gap-3">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span>
+              Not there? Look in <strong className="font-semibold">Spam</strong> or <strong className="font-semibold">Promotions</strong>, and
+              mark it “Not spam” so the next one arrives normally.
+            </span>
+          </li>
+        </ul>
+        <div className="grid gap-3">
+          <Button
+            variant="outline"
+            size="lg"
+            className="h-11 rounded-xl"
+            disabled={resendIn > 0}
+            loading={request.pending}
+            onClick={() => request.run({ email: sentTo })}
+          >
+            {request.pending ? "Sending…" : resendIn > 0 ? `Resend link in ${resendIn}s` : "Resend link"}
+          </Button>
+          <button
+            type="button"
+            onClick={() => setSentTo(null)}
+            className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Use a different email
+          </button>
+        </div>
+        <BackToSignIn />
+      </div>
     );
   }
 
   return (
-    <Form {...form}>
-      <form noValidate className="grid gap-4" onSubmit={form.handleSubmit((v) => request.run(v))}>
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="username" autoFocus {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit" loading={request.pending}>
-          {request.pending ? "Sending…" : "Send reset link"}
-        </Button>
-        <Link href={routes.login} className="text-center text-sm text-muted-foreground hover:text-foreground">
-          Back to sign in
-        </Link>
-      </form>
-    </Form>
+    <div className="grid gap-8">
+      <AuthHeading
+        icon={KeyRound}
+        title="Forgot your password?"
+        description="Enter the email you sign in with and we'll send you a link to choose a new one."
+      />
+      <Form {...form}>
+        <form noValidate className="grid gap-5" onSubmit={form.handleSubmit((v) => request.run(v))}>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <IconInput
+                    icon={Mail}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    placeholder="you@example.com"
+                    autoFocus
+                    className={BIG}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" size="lg" className="h-11 rounded-xl text-base" loading={request.pending}>
+            {request.pending ? "Sending…" : "Send reset link"}
+          </Button>
+        </form>
+      </Form>
+      <BackToSignIn />
+    </div>
   );
 }
 
@@ -88,20 +166,26 @@ export function ResetPasswordForm({ token }: { token: string }) {
     defaultValues: { token, password: "", confirmPassword: "" },
   });
   const reset = useAction(resetPasswordAction, { form, onSuccess: () => setDone(true) });
+  const [password, confirm] = useWatch({ control: form.control, name: ["password", "confirmPassword"] });
 
   if (done) {
     return (
-      <Done title="Your password is set">
-        <Button asChild className="mt-2">
+      <div className="grid gap-6">
+        <AuthHeading
+          icon={CheckCircle2}
+          title="Password updated"
+          description="For your safety you've been signed out on every device. Sign in with your new password."
+        />
+        <Button asChild size="lg" className="h-11 rounded-xl text-base">
           <Link href={routes.login}>Sign in</Link>
         </Button>
-      </Done>
+      </div>
     );
   }
 
   return (
     <Form {...form}>
-      <form noValidate className="grid gap-4" onSubmit={form.handleSubmit((v) => reset.run(v))}>
+      <form noValidate className="grid gap-5" onSubmit={form.handleSubmit((v) => reset.run(v))}>
         <FormField
           control={form.control}
           name="password"
@@ -109,9 +193,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
             <FormItem>
               <FormLabel>New password</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete="new-password" autoFocus {...field} />
+                <PasswordInput withIcon autoComplete="new-password" autoFocus className={BIG} {...field} />
               </FormControl>
-              <FormDescription>{PASSWORD_HINT}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -123,14 +206,15 @@ export function ResetPasswordForm({ token }: { token: string }) {
             <FormItem>
               <FormLabel>Confirm password</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete="new-password" {...field} />
+                <PasswordInput withIcon autoComplete="new-password" className={BIG} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" loading={reset.pending}>
-          {reset.pending ? "Saving…" : "Set password"}
+        <PasswordChecklist password={password} confirm={confirm} />
+        <Button type="submit" size="lg" className="h-11 rounded-xl text-base" loading={reset.pending}>
+          {reset.pending ? "Saving…" : "Set new password"}
         </Button>
       </form>
     </Form>

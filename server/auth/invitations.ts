@@ -2,6 +2,7 @@ import "server-only";
 
 import { ROLE_LABELS } from "@/config/access";
 import { routes } from "@/config/routes";
+import { recordActivity } from "@/server/activity";
 import { AppError } from "@/server/core/errors";
 import { check, db, rows } from "@/server/db";
 import { sendEmail } from "@/server/email";
@@ -130,4 +131,5 @@ export async function acceptInvitation(token: string, password: string) {
   if (!activated.length) throw INVALID_LINK();
 
   await signInAs({ ...user, status: "active" }, true);
+  await recordActivity({ actorId: user.id, action: "user.joined", subjectId: user.id });
 }

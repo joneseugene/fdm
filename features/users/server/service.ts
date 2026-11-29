@@ -1,6 +1,7 @@
 import "server-only";
 
 import { canManageRole, MANAGEABLE_ROLES, ROLE_LABELS, type CurrentUser, type Role, type UserStatus } from "@/config/access";
+import { recordActivity } from "@/server/activity";
 import { sendInvitation } from "@/server/auth/invitations";
 import { normalizeEmail } from "@/server/auth/native-auth";
 import { authStore } from "@/server/auth/store";
@@ -137,6 +138,7 @@ export const usersService = {
         logger.error("Invitation email failed", { message: (error as Error)?.message });
       }
     }
+    await recordActivity({ actorId: actor.id, action: "user.invited", subjectId: row.id, meta: { role: input.role } });
     return { id: row.id, emailSent };
   },
 
@@ -146,6 +148,7 @@ export const usersService = {
     const record = await authStore.findUserById(id);
     if (!record) throw AppError.notFound("User not found");
     await sendInvitation(record);
+    await recordActivity({ actorId: actor.id, action: "user.invite_resent", subjectId: id });
   },
 
   async update(actor: CurrentUser, input: ProfileInput & { id: string }) {
@@ -170,6 +173,12 @@ export const usersService = {
         })
         .eq("id", input.id),
     );
+    await recordActivity({
+      actorId: actor.id,
+      action: "user.updated",
+      subjectId: input.id,
+      meta: user.role !== input.role ? { from: user.role, to: input.role } : {},
+    });
   },
 
   async setBlocked(actor: CurrentUser, id: string, blocked: boolean) {
@@ -182,6 +191,7 @@ export const usersService = {
     const status: UserStatus = blocked ? "blocked" : record?.passwordHash ? "active" : "invited";
     check(await db().from("users").update({ status }).eq("id", id));
     if (blocked) await authStore.revokeUserSessions(id);
+    await recordActivity({ actorId: actor.id, action: blocked ? "user.blocked" : "user.unblocked", subjectId: id });
   },
 
   async remove(actor: CurrentUser, id: string) {
@@ -191,5 +201,6 @@ export const usersService = {
     if (user.role === "super_admin") await assertOtherSuperAdmin(id);
     check(await db().from("users").update({ deleted_at: new Date().toISOString() }).eq("id", id));
     await authStore.revokeUserSessions(id);
+    await recordActivity({ actorId: actor.id, action: "user.removed", subjectId: id, meta: { name: `${user.firstName} ${user.lastName}`.trim() } });
   },
 };

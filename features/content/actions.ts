@@ -8,7 +8,8 @@ import { defineAction } from "@/server/core/action";
 import { logger } from "@/server/core/logger";
 import { serverEnv } from "@/server/env";
 import { reviewNoteSchema, SECTION_KEYS, type ImageAsset } from "./schemas";
-import { deleteDraft, returnDraft, saveDraft } from "./server/drafts";
+import { recordActivity } from "@/server/activity";
+import { deleteDraft, draftAuthor, returnDraft, saveDraft } from "./server/drafts";
 import { resetSection, saveSection } from "./server/service";
 import { checkVideoLink } from "./server/video";
 
@@ -48,8 +49,11 @@ export const publishSectionAction = defineAction({
   input: sectionInput,
   handler: async ({ key, data }) => {
     const user = await assertPublish(key);
+    // Whose draft (if any) this puts live, so their dashboard counts it.
+    const authorId = await draftAuthor(key).catch(() => null);
     const saved = await saveSection(key, data, user.id);
     await deleteDraft(key);
+    await recordActivity({ actorId: user.id, action: "content.published", section: key, subjectId: authorId ?? undefined });
     if (key === "hero") after(() => warmImage((saved as { image: ImageAsset }).image.src));
   },
   refresh: true,
@@ -59,8 +63,9 @@ export const discardDraftAction = defineAction({
   permissions: ["content.edit"],
   input: z.object({ key: sectionKey }),
   handler: async ({ key }) => {
-    await assertSection(key);
+    const user = await assertSection(key);
     await deleteDraft(key);
+    await recordActivity({ actorId: user.id, action: "content.discarded", section: key });
   },
   refresh: true,
 });
@@ -80,8 +85,9 @@ export const resetSectionAction = defineAction({
   permissions: ["content.edit"],
   input: z.object({ key: sectionKey }),
   handler: async ({ key }) => {
-    await assertPublish(key);
+    const user = await assertPublish(key);
     await resetSection(key);
+    await recordActivity({ actorId: user.id, action: "content.reset", section: key });
   },
   refresh: true,
 });

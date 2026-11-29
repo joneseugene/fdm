@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { ROLE_PERMISSIONS, type CurrentUser } from "@/config/access";
+import { recordActivity } from "@/server/activity";
 import { AppError } from "@/server/core/errors";
 import { logger } from "@/server/core/logger";
 import { sendEmail } from "@/server/email";
@@ -170,6 +171,7 @@ export const auth = {
 
     await store.updateUser(user.id, { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date() });
     await signInAs(user, remember);
+    await recordActivity({ actorId: user.id, action: "auth.signed_in" });
   },
 
   async signOut() {
@@ -225,6 +227,7 @@ export const auth = {
       lockedUntil: null,
     });
     await store.revokeUserSessions(user.id);
+    await recordActivity({ actorId: user.id, action: "auth.password_reset" });
   },
 
   async changePassword(currentPassword: string, newPassword: string) {
@@ -244,6 +247,7 @@ export const auth = {
     });
     // Sign out everywhere else.
     await store.revokeUserSessions(user.id, { exceptSessionId: claims.sessionId });
+    await recordActivity({ actorId: user.id, action: "auth.password_changed" });
   },
 };
 

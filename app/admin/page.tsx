@@ -1,184 +1,260 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, FileText, Image as ImageIcon, Inbox, LayoutDashboard, Users } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  FilePen,
+  Inbox,
+  LayoutGrid,
+  PencilLine,
+  Send,
+  Undo2,
+  Users,
+} from "lucide-react";
 
 import { PageHeader } from "@/components/admin/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { TimeAgo } from "@/components/admin/time-ago";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { can, canEditSection } from "@/config/access";
+import { can, ROLE_LABELS } from "@/config/access";
 import { routes } from "@/config/routes";
-import { ADMIN_SECTION_ORDER, SECTION_META, type DraftStatus, type SectionKey } from "@/features/content/schemas";
-import type { ContactMessage } from "@/features/messages/schemas";
-import { SECTION_ICONS } from "@/features/content/section-icons";
-import { listDraftStatuses } from "@/features/content/server/drafts";
-import { messagesService } from "@/features/messages/server/service";
+import { ActivityFeed } from "@/features/dashboard/components/activity-feed";
+import { BarChart } from "@/features/dashboard/components/bar-chart";
+import { PeriodFilter } from "@/features/dashboard/components/period-filter";
+import { SectionStatusList } from "@/features/dashboard/components/section-status";
+import { StatCard } from "@/features/dashboard/components/stat-card";
+import { TeamTable } from "@/features/dashboard/components/team-table";
+import { parsePeriod, PERIOD_LABELS } from "@/features/dashboard/periods";
+import { getDashboard } from "@/features/dashboard/server/service";
 import { requireUser } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function DashboardPage() {
-  const user = await requireUser();
-  const showMessages = can(user, "messages.view");
-  const noDrafts: Partial<Record<SectionKey, DraftStatus>> = {};
-  const noMessages: ContactMessage[] = [];
-  const [unread, recent, drafts] = await Promise.all([
-    showMessages ? messagesService.unreadCount().catch(() => 0) : 0,
-    showMessages ? messagesService.list("unread", 3).catch(() => noMessages) : noMessages,
-    can(user, "content.edit") ? listDraftStatuses().catch(() => noDrafts) : noDrafts,
-  ]);
-  // Publishers: what's waiting for them. Everyone else: their unfinished work.
-  const pending = ADMIN_SECTION_ORDER.filter(
-    (key) => canEditSection(user, key) && (user.canPublish ? drafts[key] === "in_review" : Boolean(drafts[key])),
+const greeting = () => {
+  const h = new Date().getUTCHours(); // HQ is on UTC
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
+
+const dateRange = (from: string, to: string) => {
+  const f = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+  const sameDay = f(from, { dateStyle: "medium" }) === f(to, { dateStyle: "medium" });
+  return sameDay ? f(to, { weekday: "long", day: "numeric", month: "long" }) : `${f(from, { day: "numeric", month: "short", year: "numeric" })} – ${f(to, { day: "numeric", month: "short", year: "numeric" })}`;
+};
+
+function Panel({
+  title,
+  description,
+  action,
+  children,
+  className,
+}: {
+  title: string;
+  description?: React.ReactNode;
+  action?: { href: string; label: string };
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={className}>
+      <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 p-4 pb-2 sm:p-6 sm:pb-3">
+        <div className="grid gap-1">
+          <CardTitle className="text-base">{title}</CardTitle>
+          {description && <CardDescription>{description}</CardDescription>}
+        </div>
+        {action && (
+          <Link
+            href={action.href}
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            {action.label} <ArrowRight className="size-3.5" />
+          </Link>
+        )}
+      </CardHeader>
+      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">{children}</CardContent>
+    </Card>
   );
+}
+
+/**
+ * The dashboard, by role:
+ *  - Super Admin / Church Admin: oversight of messages, content and the team.
+ *  - Content Manager: their own work and the sections assigned to them.
+ * Everything is for the chosen period (?period=today|7d|30d|90d|12m).
+ */
+export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
+  const user = await requireUser();
+  const period = parsePeriod((await searchParams).period);
+  const data = await getDashboard(user, period);
+  const labels = PERIOD_LABELS[period];
+  const k = data.kpis;
+  const inPeriod = period === "today" ? "today" : `in the ${labels.long.toLowerCase()}`;
 
   return (
     <>
       <PageHeader
-        icon={LayoutDashboard}
-        title={`Welcome, ${user.firstName}`}
-        description="Manage everything visitors see on the website."
-        actions={
-          // Phones already have "View site" in the top bar.
-          <Button asChild variant="outline" className="hidden sm:inline-flex">
-            <Link href={routes.site} target="_blank">
-              <ExternalLink /> View site
-            </Link>
-          </Button>
+        title={`${greeting()}, ${user.firstName}`}
+        description={
+          k.kind === "admin"
+            ? `${ROLE_LABELS[user.role]} · An overview of the website, messages and your team.`
+            : `${ROLE_LABELS[user.role]} · Your work and the sections assigned to you.`
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        {canEditSection(user, "hero") && (
-          <Shortcut
-            href={routes.section("hero")}
-            icon={ImageIcon}
-            title="Hero"
-            description="Headline, background image and buttons."
-          />
-        )}
-        {can(user, "content.edit") && (
-          <Shortcut
-            href={routes.content}
-            icon={FileText}
-            title="Page content"
-            description={
-              user.contentSections === null
-                ? "Services, activities, branches, scriptures and more."
-                : "The sections of the website assigned to you."
-            }
-          />
-        )}
-        {can(user, "messages.view") && (
-          <Shortcut
-            href={routes.messages}
-            icon={Inbox}
-            title="Messages"
-            description="What visitors sent through the contact form."
-            badge={unread > 0 ? `${unread} new` : undefined}
-          />
-        )}
-        {can(user, "users.manage") && (
-          <Shortcut
-            href={routes.users}
-            icon={Users}
-            title="Admin users"
-            description={
-              user.role === "super_admin" ? "Invite people and set their role." : "Add and manage Content Managers."
-            }
-          />
-        )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{labels.long}</span> · {dateRange(data.from, data.to)}
+        </p>
+        <PeriodFilter value={period} />
       </div>
 
-      {pending.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              {user.canPublish ? "Waiting for review" : "Your drafts"}
-              <Badge variant="secondary">{pending.length}</Badge>
-            </CardTitle>
-            <CardDescription>
-              {user.canPublish
-                ? "Changes sent by Content Managers. Open one to publish it or send it back."
-                : "Saved changes that aren't live yet. Send them for review when they're ready."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2 sm:grid-cols-2">
-            {pending.map((key) => {
-              const Icon = SECTION_ICONS[key];
-              return (
-                <Link
-                  key={key}
-                  href={routes.section(key)}
-                  className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                >
-                  <Icon className="size-4 text-muted-foreground" aria-hidden />
-                  <span className="flex-1 text-sm font-medium">{SECTION_META[key].label}</span>
-                  <Badge variant="outline">{drafts[key] === "in_review" ? "In review" : "Draft"}</Badge>
-                </Link>
-              );
-            })}
-          </CardContent>
-        </Card>
-      )}
-
-      {recent.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">New messages</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-3">
-            {recent.map((m) => (
-              <Link
-                key={m.id}
+      <div className="dashboard-body grid grid-cols-1 gap-4 sm:gap-6">
+        {/* ---------- Headline numbers ---------- */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {k.kind === "admin" ? (
+            <>
+              <StatCard
+                icon={Inbox}
+                label="Messages received"
+                value={k.messages.value}
+                trend={k.messages}
+                previousLabel={labels.previous}
                 href={routes.messages}
-                className="grid gap-0.5 rounded-lg border p-3 transition-colors hover:bg-muted/50"
-              >
-                <span className="text-sm font-medium">{m.name}</span>
-                <span className="line-clamp-1 text-sm text-muted-foreground">{m.message}</span>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      )}
-    </>
-  );
-}
+              />
+              <StatCard
+                icon={ClipboardCheck}
+                label="Waiting for review"
+                value={k.inReview}
+                hint={k.inReview ? "Open to publish or send back" : "Nothing waiting"}
+                href={k.inReview ? routes.content : undefined}
+                tone={k.inReview ? "attention" : "default"}
+              />
+              <StatCard
+                icon={CheckCircle2}
+                label="Changes published"
+                value={k.published.value}
+                trend={k.published}
+                previousLabel={labels.previous}
+              />
+              {can(user, "users.manage") ? (
+                <StatCard
+                  icon={Users}
+                  label="Active team"
+                  value={`${k.activeTeam}/${k.teamSize}`}
+                  hint={
+                    [k.invited && `${k.invited} invited`, k.blocked && `${k.blocked} blocked`].filter(Boolean).join(" · ") ||
+                    `Signed in ${period === "today" ? "today" : "this period"}`
+                  }
+                  href={routes.users}
+                />
+              ) : (
+                <StatCard
+                  icon={Inbox}
+                  label="Unread messages"
+                  value={k.unread}
+                  hint="All time"
+                  href={routes.messages}
+                  tone={k.unread ? "attention" : "default"}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <StatCard icon={FilePen} label="Drafts saved" value={k.drafts.value} trend={k.drafts} previousLabel={labels.previous} />
+              <StatCard icon={Send} label="Sent for review" value={k.submitted.value} trend={k.submitted} previousLabel={labels.previous} />
+              <StatCard
+                icon={CheckCircle2}
+                label="Your work published"
+                value={k.published.value}
+                trend={k.published}
+                previousLabel={labels.previous}
+              />
+              <StatCard
+                icon={k.returned.value ? Undo2 : LayoutGrid}
+                label={k.returned.value ? "Sent back to you" : "Your sections"}
+                value={k.returned.value || k.sections}
+                hint={k.returned.value ? "See the notes below" : k.waiting ? `${k.waiting} waiting for review` : "Assigned to you"}
+                href={routes.content}
+                tone={k.returned.value ? "attention" : "default"}
+              />
+            </>
+          )}
+        </div>
 
-function Shortcut({
-  href,
-  icon: Icon,
-  title,
-  description,
-  badge,
-}: {
-  href: string;
-  icon: typeof Inbox;
-  title: string;
-  description: string;
-  badge?: string;
-}) {
-  return (
-    <Link href={href} className="group">
-      {/* Phones: a compact row (icon, text, arrow). Wider: a tile. */}
-      <Card className="h-full transition-shadow group-hover:shadow-md group-active:bg-muted/40">
-        <CardHeader className="flex-row items-center gap-3 space-y-0 p-4 sm:flex-col sm:items-stretch sm:gap-0 sm:p-6">
-          <div className="flex shrink-0 items-center justify-between sm:w-full">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/15">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            {badge && <Badge className="hidden sm:inline-flex">{badge}</Badge>}
+        {/* ---------- Trends ---------- */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+          {data.recentMessages && (
+            <Panel
+              title="Messages received"
+              description={`${k.kind === "admin" ? k.messages.value : 0} ${inPeriod} · ${k.kind === "admin" ? k.unread : 0} unread overall`}
+            >
+              <BarChart data={data.series.map((s) => ({ ...s, value: s.messages }))} unit={["message", "messages"]} />
+            </Panel>
+          )}
+          <Panel
+            title={k.kind === "admin" ? "Content changes" : "Your content changes"}
+            description={`Drafts, reviews and publishes ${inPeriod}`}
+            className={data.recentMessages ? undefined : "lg:col-span-2"}
+          >
+            <BarChart data={data.series.map((s) => ({ ...s, value: s.changes }))} unit={["change", "changes"]} />
+          </Panel>
+        </div>
+
+        {/* ---------- Sections and activity ---------- */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-5">
+          <Panel
+            title={k.kind === "admin" ? "Website sections" : "Your sections"}
+            description="Waiting items first. Open one to edit it."
+            action={{ href: routes.content, label: "All" }}
+            className="lg:col-span-3"
+          >
+            <SectionStatusList sections={data.sections} />
+          </Panel>
+          <div className="grid grid-cols-1 content-start gap-4 sm:gap-6 lg:col-span-2">
+            <Panel title="Activity" description={`Who did what ${inPeriod}`}>
+              <ActivityFeed items={data.feed} showTeamFilters={k.kind === "admin"} />
+            </Panel>
+            {data.recentMessages && data.recentMessages.length > 0 && (
+              <Panel title="Unread messages" action={{ href: routes.messages, label: "Inbox" }}>
+                <ul className="grid gap-1">
+                  {data.recentMessages.map((m) => (
+                    <li key={m.id}>
+                      <Link href={routes.messages} className="flex gap-3 rounded-xl p-2 transition-colors hover:bg-muted/50">
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="truncate text-sm font-semibold">{m.name}</span>
+                            <TimeAgo date={m.at} className="shrink-0 text-xs text-muted-foreground" />
+                          </div>
+                          <p className="line-clamp-1 text-sm text-muted-foreground">{m.message}</p>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
           </div>
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 text-base sm:pt-2">
-              {title}
-              {badge && <Badge className="sm:hidden">{badge}</Badge>}
-              <ArrowRight className="ml-auto size-4 text-muted-foreground transition-opacity sm:ml-0 sm:opacity-0 sm:group-hover:opacity-100" />
-            </CardTitle>
-            <CardDescription className="mt-1 line-clamp-1 sm:mt-1.5 sm:line-clamp-none">{description}</CardDescription>
-          </div>
-        </CardHeader>
-      </Card>
-    </Link>
+        </div>
+
+        {/* ---------- Team ---------- */}
+        {data.team && (
+          <Panel
+            title={user.role === "super_admin" ? "Team" : "Content Managers"}
+            description={`Sign-ins, edits and publishes ${inPeriod}`}
+            action={{ href: routes.users, label: "Manage" }}
+          >
+            <TeamTable rows={data.team} periodLabel={period === "today" ? "today" : "this period"} />
+          </Panel>
+        )}
+
+        {k.kind === "editor" && k.sections === 0 && (
+          <Card className="grid justify-items-center gap-2 px-6 py-12 text-center">
+            <PencilLine className="size-8 text-muted-foreground" aria-hidden />
+            <p className="font-medium">No sections assigned yet</p>
+            <p className="text-sm text-muted-foreground">Ask an admin to give you access to the parts of the website you&apos;ll edit.</p>
+          </Card>
+        )}
+      </div>
+    </>
   );
 }

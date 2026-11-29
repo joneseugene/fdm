@@ -118,6 +118,14 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* Dashboard column color: a deeper gold than --primary so bars read at 3:1 on the surface (validated). */
+:root { --chart-bar: #b07d12; }
+.dark { --chart-bar: #c08c22; }
+
+/* Dashboard: dim the numbers while another period loads. */
+.dashboard-body { transition: opacity 150ms; }
+body:has([data-pending]) .dashboard-body { opacity: 0.55; pointer-events: none; }
+
 /* Folding sidebar groups (Radix measures the content height). */
 @theme {
   --animate-collapsible-down: collapsible-down 180ms ease-out;
