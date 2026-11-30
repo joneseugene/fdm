@@ -46,7 +46,7 @@ export function BibleSection() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="John 3:16 or “peace be still”"
+              placeholder="John 3:16 or “love one another”"
               aria-label="Search the Bible"
               className="h-11 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
             />
