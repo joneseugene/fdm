@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROLE_LABELS } from "@/config/access";
 import { routes } from "@/config/routes";
-import { AuthHeading } from "@/features/auth/components/auth-ui";
+import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { JoinFlow } from "@/features/auth/components/join-flow";
 import { displayName } from "@/features/users/schemas";
 import { invitationFromToken } from "@/server/auth/invitations";

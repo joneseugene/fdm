@@ -6,7 +6,7 @@ import { KeyRound, LinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/config/routes";
-import { AuthHeading } from "@/features/auth/components/auth-ui";
+import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { ResetPasswordForm } from "@/features/auth/components/password-forms";
 
 export const metadata: Metadata = { title: "Set your password", robots: { index: false } };

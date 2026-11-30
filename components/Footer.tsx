@@ -1,5 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
+import { LogIn } from "lucide-react";
 
+import { routes } from "@/config/routes";
 import type { SiteContent } from "@/features/content/schemas";
 import { SocialIcon } from "./SocialIcon";
 
@@ -102,8 +105,16 @@ export function Footer({ site, navigation, branches, socials, footer, year }: Fo
           </div>
         </div>
 
-        <div className="mt-12 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          © {year} {footer.copyright}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
+          <span className="text-center">
+            © {year} {footer.copyright}
+          </span>
+          <Link
+            href={routes.login}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition-colors hover:bg-card hover:text-foreground"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden /> Admin sign in
+          </Link>
         </div>
       </div>
     </footer>

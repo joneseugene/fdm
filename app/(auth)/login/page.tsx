@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { AuthHeading } from "@/features/auth/components/auth-ui";
+import { AuthHeading } from "@/features/auth/components/auth-heading";
 import { LoginForm } from "@/features/auth/components/login-form";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };

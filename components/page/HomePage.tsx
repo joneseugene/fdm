@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowRight, Mail, MapPin, Phone, Radio, type LucideIcon } from "lucide-react";
 
 import { ActivityCard } from "@/components/ActivityCard";
+import { BibleSection } from "@/components/BibleSection";
 import { BranchCard } from "@/components/BranchCard";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -187,6 +188,8 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
             </div>
           </section>
         )}
+
+        <BibleSection />
 
         {activities.visible && activities.items.length > 0 && (
           <section id="activities" className="bg-cream py-20 sm:py-28">
