@@ -52,7 +52,7 @@ function facebookEmbed(u: URL): VideoEmbed | null {
   const href =
     (["watch", "video.php"].includes(parts[0]) && v && /^\d+$/.test(v) && `https://www.facebook.com/watch/?v=${v}`) ||
     (parts[0] === "reel" && /^\d+$/.test(parts[1] ?? "") && `https://www.facebook.com/reel/${parts[1]}`) ||
-    (parts[1] === "videos" && /^\d+$/.test(last) && `https://www.facebook.com/${parts[0]}/videos/${last}/`);
+    (parts[1] === "videos" && /^\d+$/.test(last) && `https://www.facebook.com/${parts[0]}/videos/${last}`);
   if (href) {
     const embed = new URL("https://www.facebook.com/plugins/video.php");
     embed.searchParams.set("href", href);
@@ -124,7 +124,13 @@ export function needsLookup(url: string): boolean {
   const u = parse(url);
   if (!u) return false;
   if (u.hostname === "fb.watch") return true;
-  if (isFacebook(u)) return u.pathname.startsWith("/share/");
+  // Share links (Share → Copy link) and post links: the server finds the video behind them.
+  if (isFacebook(u))
+    return (
+      u.pathname.startsWith("/share/") ||
+      ["/story.php", "/permalink.php"].includes(u.pathname) ||
+      /^\/[^/]+\/posts\/[^/]+/.test(u.pathname)
+    );
   if (YOUTUBE.test(u.hostname)) return /^\/(@[^/]+|c\/[^/]+|user\/[^/]+)/.test(u.pathname);
   return false;
 }
@@ -134,7 +140,8 @@ export function videoUrlProblem(url: string): string | null {
   const v = url.trim();
   if (!v) return null;
   if (toVideoEmbed(v)) return null;
-  if (needsLookup(v)) return "Click “Test link” to convert this link before saving.";
+  // Share and short links are converted on the server when saved (and by "Test link").
+  if (needsLookup(v)) return null;
   if (!parse(v)) return "That doesn't look like a link. Copy it from your browser's address bar.";
   return "Use a Facebook or YouTube video, live stream, channel or Page link.";
 }

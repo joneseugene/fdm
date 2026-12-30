@@ -31,7 +31,7 @@ const KIND: Record<VideoKind, { label: string; how: string; tone: "good" | "note
   },
   "facebook-video": {
     label: "Facebook video",
-    how: "Shows this one video or stream. Facebook gives every live stream a new link, so paste the new one before each service. The video must be Public.",
+    how: "Shows this one video or stream. Facebook gives every live stream a new link, so paste the new one (Share → Copy link) before each service. The video must be Public.",
     tone: "note",
   },
   "facebook-page": {
@@ -131,7 +131,7 @@ export function LiveVideoField({ name }: { name: string }) {
             </div>
             <FormDescription>
               Best: your YouTube channel (youtube.com/@yourchurch) — set it once and the live stream shows automatically every
-              service. Facebook video, live and Page links work too. Leave empty to hide the live section and buttons.
+              service. For Facebook, open the live video, tap Share → Copy link and paste it here — it is converted automatically. Leave empty to hide the live section and buttons.
             </FormDescription>
             <FormMessage />
           </FormItem>

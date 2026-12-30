@@ -12,7 +12,7 @@ import { DEVICE_SIZES } from "@/lib/images";
 import { recordActivity } from "@/server/activity";
 import { deleteDraft, draftAuthor, returnDraft, saveDraft } from "./server/drafts";
 import { resetSection, saveSection } from "./server/service";
-import { checkVideoLink } from "./server/video";
+import { checkVideoLink, resolveLiveLink } from "./server/video";
 
 /**
  * Editing a section:
@@ -25,12 +25,15 @@ import { checkVideoLink } from "./server/video";
 const sectionKey = z.enum(SECTION_KEYS as [string, ...string[]]).transform((k) => k as (typeof SECTION_KEYS)[number]);
 const sectionInput = z.object({ key: sectionKey, data: z.unknown() });
 
+/** Section data as it will be stored: a pasted Facebook share link becomes the video link. */
+const prepare = (key: string, data: unknown) => (key === "live" ? resolveLiveLink(data) : Promise.resolve(data));
+
 export const saveDraftAction = defineAction({
   permissions: ["content.edit"],
   input: sectionInput,
   handler: async ({ key, data }) => {
     const user = await assertSection(key);
-    await saveDraft(key, data, user.id, false);
+    await saveDraft(key, await prepare(key, data), user.id, false);
   },
   refresh: true,
 });
@@ -40,7 +43,7 @@ export const submitForReviewAction = defineAction({
   input: sectionInput,
   handler: async ({ key, data }) => {
     const user = await assertSection(key);
-    await saveDraft(key, data, user.id, true);
+    await saveDraft(key, await prepare(key, data), user.id, true);
   },
   refresh: true,
 });
@@ -52,7 +55,7 @@ export const publishSectionAction = defineAction({
     const user = await assertPublish(key);
     // Whose draft (if any) this puts live, so their dashboard counts it.
     const authorId = await draftAuthor(key).catch(() => null);
-    const saved = await saveSection(key, data, user.id);
+    const saved = await saveSection(key, await prepare(key, data), user.id);
     await deleteDraft(key);
     await recordActivity({ actorId: user.id, action: "content.published", section: key, subjectId: authorId ?? undefined });
     if (key === "hero") after(() => warmImage((saved as { image: ImageAsset }).image.src));

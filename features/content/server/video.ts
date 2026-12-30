@@ -36,12 +36,19 @@ const ALLOWED_HOST = /(^|\.)(youtube\.com|facebook\.com|fb\.watch)$/i;
 
 type Fetched = { ok: boolean; status: number; location: string | null; body: string };
 
+/**
+ * Facebook answers its own link-preview bot with the real address behind a
+ * share link (a redirect, then the page's og:url); a browser gets a login wall.
+ */
+const FACEBOOK_BOT = { "Accept-Language": "en", "User-Agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)" };
+
 /** Fetch and read the whole body under one time limit. */
-async function get(url: string, init?: RequestInit): Promise<Fetched> {
+async function get(url: string, init?: RequestInit & { as?: "browser" | "facebook-bot" }): Promise<Fetched> {
   const host = new URL(url).hostname;
   if (!ALLOWED_HOST.test(host)) throw AppError.validation("Use a Facebook or YouTube link.");
+  const headers = init?.as === "facebook-bot" ? FACEBOOK_BOT : HEADERS;
   try {
-    const res = await fetch(url, { ...init, headers: HEADERS, signal: AbortSignal.timeout(20_000), cache: "no-store" });
+    const res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(20_000), cache: "no-store" });
     const body = res.status >= 300 && res.status < 400 ? "" : await res.text();
     return { ok: res.ok, status: res.status, location: res.headers.get("location"), body };
   } catch (error) {
@@ -68,20 +75,52 @@ async function resolveYouTubeChannel(url: string): Promise<string> {
   return `https://www.youtube.com/channel/${id}`;
 }
 
-/** fb.watch/… and facebook.com/share/… → the full video link. */
+const isVideoLink = (url: string) => toVideoEmbed(url)?.kind === "facebook-video";
+
+/**
+ * A Facebook share link (facebook.com/share/v/…, /share/r/…, fb.watch/…) →
+ * the video's own link, which Facebook's player accepts. Share links lead to
+ * the post (story.php?story_fbid=…); the post page names the video in its
+ * og:url, and a video post's id is the video's id, as a last resort.
+ */
 async function resolveFacebookShortLink(url: string): Promise<string> {
   let current = url;
+  let storyId: string | null = null;
+
   for (let hop = 0; hop < 5; hop++) {
-    const res = await get(current, { redirect: "manual" });
-    const location = res.location;
-    if (!location) break;
-    current = new URL(location, current).toString();
-    if (toVideoEmbed(current)?.kind === "facebook-video") return current;
+    const res = await get(current, { redirect: "manual", as: "facebook-bot" });
+    if (res.location) {
+      current = new URL(res.location, current).toString();
+      storyId ??= new URL(current).searchParams.get("story_fbid");
+      if (isVideoLink(current)) return cleanFacebookLink(current);
+      continue;
+    }
+    const og = res.body.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+    if (og && isVideoLink(decode(og))) return cleanFacebookLink(decode(og));
+    break;
+  }
+
+  if (storyId && /^\d+$/.test(storyId)) {
+    const candidate = `https://www.facebook.com/watch/?v=${storyId}`;
+    const player = await get(toVideoEmbed(candidate)!.src);
+    if (PLAYABLE.test(player.body)) return candidate;
   }
   throw AppError.validation(
-    "Facebook didn't let us open this short link. Open the video on Facebook, then copy the link from the address bar (it contains /videos/ or /watch).",
+    "This Facebook link isn't a video we can show. Open the live video on Facebook, tap Share → Copy link, and paste that link here.",
   );
 }
+
+/** Drops tracking parameters (mibextid, rdid…) from a Facebook video link. */
+function cleanFacebookLink(url: string) {
+  const u = new URL(url);
+  const v = u.searchParams.get("v");
+  u.search = v ? `?v=${v}` : "";
+  u.hash = "";
+  return u.toString();
+}
+
+/** A playable video loads Facebook's full player; an error page doesn't. */
+const PLAYABLE = /oz_www_pdash|checkAutoplayableBeforePlaying/;
 
 async function checkYouTubeVideo(url: string): Promise<string | null> {
   const id = toVideoEmbed(url)?.src.match(/\/embed\/([\w-]+)/)?.[1];
@@ -131,7 +170,7 @@ export async function checkVideoLink(input: string): Promise<VideoCheck> {
     const clean = new URL(embed.src).searchParams.get("href") ?? url;
     const page = await get(embed.src);
     // A playable video loads Facebook's full player; an error page doesn't.
-    const playable = /oz_www_pdash|checkAutoplayableBeforePlaying/.test(page.body);
+    const playable = PLAYABLE.test(page.body);
     return {
       url: clean,
       converted: clean !== input.trim(),
@@ -145,4 +184,22 @@ export async function checkVideoLink(input: string): Promise<VideoCheck> {
   }
   // Facebook Pages can't be checked without a Facebook app; the preview shows the result.
   return { url, converted, kind: embed.kind, title: null, live: null };
+}
+
+/**
+ * Before the live section is saved: a share or short link is swapped for
+ * the video link it points to, so pasting Facebook's "Copy link" just works
+ * even without pressing "Test link". If it can't be resolved, saving stops
+ * with the reason shown on the link field (a share link can't be embedded).
+ */
+export async function resolveLiveLink(data: unknown): Promise<unknown> {
+  const url = (data as { videoUrl?: unknown } | null)?.videoUrl;
+  if (typeof url !== "string" || !needsLookup(url)) return data;
+  try {
+    const { url: resolved } = await checkVideoLink(url);
+    return { ...(data as object), videoUrl: resolved };
+  } catch (error) {
+    const message = error instanceof AppError ? error.message : "We couldn't open this link. Try again.";
+    throw AppError.validation(message, { videoUrl: [message] });
+  }
 }
