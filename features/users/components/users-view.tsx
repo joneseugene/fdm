@@ -61,7 +61,7 @@ const STATUS: Record<AdminUser["status"], { label: string; className: string }> 
   blocked: { label: "Blocked", className: "bg-destructive text-destructive-foreground hover:bg-destructive" },
 };
 
-/** "All sections · Can publish", "Hero · Needs review", … for a Content Manager. */
+/** "All sections, can publish", "Hero, needs review", … for a Content Manager. */
 function accessSummary(u: Pick<AdminUser, "role" | "contentSections" | "canPublish">) {
   if (u.role !== "content_manager") return null;
   const s = u.contentSections;
@@ -71,7 +71,7 @@ function accessSummary(u: Pick<AdminUser, "role" | "contentSections" | "canPubli
       : s.length === 1
         ? (SECTION_META[s[0] as keyof typeof SECTION_META]?.label ?? "1 section")
         : `${s.length} sections`;
-  return `${scope} · ${u.canPublish ? "Can publish" : "Needs review"}`;
+  return `${scope}, ${u.canPublish ? "can publish" : "needs review"}`;
 }
 
 const initials = (u: AdminUser) =>

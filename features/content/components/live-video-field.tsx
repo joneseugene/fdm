@@ -158,7 +158,7 @@ export function LiveVideoField({ name }: { name: string }) {
                 {LIVE_BADGE[ok.live].label}
               </Badge>
             )}
-            {ok && !ok.warning && <span className="font-normal text-muted-foreground">· link works</span>}
+            {ok && !ok.warning && <span className="font-normal text-muted-foreground">(link works)</span>}
           </div>
           {ok?.warning && (
             <p className="flex gap-2 rounded-md bg-amber-500/10 p-2 text-amber-800 dark:text-amber-300">

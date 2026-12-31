@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!r) return { title: "Bible" };
   const reference = formatReference(r.book, r.chapter);
   return {
-    title: `${reference} (${r.translation.short}) · Bible`,
+    title: `${reference} (${r.translation.short}) | Bible`,
     description: `Read ${reference} in the ${r.translation.name}. Search the whole Bible by reference or keyword.`,
     alternates: { canonical: biblePath(r.translation.id, r.book.id, r.chapter) },
   };

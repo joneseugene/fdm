@@ -95,14 +95,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
         title={`${greeting()}, ${user.firstName}`}
         description={
           k.kind === "admin"
-            ? `${ROLE_LABELS[user.role]} · An overview of the website, messages and your team.`
-            : `${ROLE_LABELS[user.role]} · Your work and the sections assigned to you.`
+            ? `${ROLE_LABELS[user.role]}: an overview of the website, messages and your team.`
+            : `${ROLE_LABELS[user.role]}: your work and the sections assigned to you.`
         }
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{labels.long}</span> · {dateRange(data.from, data.to)}
+          <span className="font-medium text-foreground">{labels.long}</span>{" "}
+          <span className="ml-1">({dateRange(data.from, data.to)})</span>
         </p>
         <PeriodFilter value={period} />
       </div>
@@ -141,7 +142,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
                   label="Active team"
                   value={`${k.activeTeam}/${k.teamSize}`}
                   hint={
-                    [k.invited && `${k.invited} invited`, k.blocked && `${k.blocked} blocked`].filter(Boolean).join(" · ") ||
+                    [k.invited && `${k.invited} invited`, k.blocked && `${k.blocked} blocked`].filter(Boolean).join(", ") ||
                     `Signed in ${period === "today" ? "today" : "this period"}`
                   }
                   href={routes.users}
@@ -185,7 +186,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
           {data.recentMessages && (
             <Panel
               title="Messages received"
-              description={`${k.kind === "admin" ? k.messages.value : 0} ${inPeriod} · ${k.kind === "admin" ? k.unread : 0} unread overall`}
+              description={`${k.kind === "admin" ? k.messages.value : 0} ${inPeriod}, ${k.kind === "admin" ? k.unread : 0} unread overall`}
             >
               <BarChart data={data.series.map((s) => ({ ...s, value: s.messages }))} unit={["message", "messages"]} />
             </Panel>

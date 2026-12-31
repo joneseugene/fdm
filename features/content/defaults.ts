@@ -29,7 +29,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   site: {
     name: NAME,
     shortName: "FADM",
-    tagline: "Faith · Deliverance · Transformation",
+    tagline: "Faith Deliverance Transformation",
     statement:
       "A global family of believers pursuing faith, deliverance, and transformation through the power of Jesus Christ.",
     overseer: "Primate Desmond T. Conteh",
@@ -37,7 +37,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     email: "info@fdmglobal.org",
     phone: "+220 000 0000",
     logo: img(logo),
-    seoTitle: `${NAME} | Faith. Deliverance. Transformation.`,
+    seoTitle: `${NAME} | Faith Deliverance Transformation`,
     seoDescription: `${NAME} — a worldwide family of believers pursuing faith, deliverance, and transformation through Christ. HQ in The Gambia.`,
   },
 
@@ -95,14 +95,14 @@ export const DEFAULT_CONTENT: SiteContent = {
     title: "Gather, Grow & Encounter God",
     subtitle: "There is a place for everyone in the family of God. Join us throughout the week.",
     items: [
-      { icon: "Church", title: "Sunday Services", desc: "Gather for powerful worship and the undiluted Word of God.", time: "Sundays · 9:00 AM" },
-      { icon: "Flame", title: "Deliverance Services", desc: "Breaking chains and setting captives free by the Spirit.", time: "Fridays · 6:00 PM" },
-      { icon: "Music", title: "Praise & Worship", desc: "Enter His courts with thanksgiving and joyful praise.", time: "Sundays · 8:30 AM" },
-      { icon: "HandHelping", title: "Prayer Meetings", desc: "Corporate intercession for families and nations.", time: "Tuesdays · 6:00 PM" },
-      { icon: "BookOpen", title: "Bible Study", desc: "Grow deep in Scripture and sound doctrine.", time: "Wednesdays · 6:00 PM" },
-      { icon: "Users", title: "Youth Fellowship", desc: "Raising a bold generation rooted in Christ.", time: "Saturdays · 4:00 PM" },
-      { icon: "Heart", title: "Women's Fellowship", desc: "Equipping women of faith and virtue.", time: "Thursdays · 5:00 PM" },
-      { icon: "Megaphone", title: "Evangelism Outreach", desc: "Taking the gospel to the streets and nations.", time: "Saturdays · 9:00 AM" },
+      { icon: "Church", title: "Sunday Services", desc: "Gather for powerful worship and the undiluted Word of God.", time: "Sundays, 9:00 AM" },
+      { icon: "Flame", title: "Deliverance Services", desc: "Breaking chains and setting captives free by the Spirit.", time: "Fridays, 6:00 PM" },
+      { icon: "Music", title: "Praise & Worship", desc: "Enter His courts with thanksgiving and joyful praise.", time: "Sundays, 8:30 AM" },
+      { icon: "HandHelping", title: "Prayer Meetings", desc: "Corporate intercession for families and nations.", time: "Tuesdays, 6:00 PM" },
+      { icon: "BookOpen", title: "Bible Study", desc: "Grow deep in Scripture and sound doctrine.", time: "Wednesdays, 6:00 PM" },
+      { icon: "Users", title: "Youth Fellowship", desc: "Raising a bold generation rooted in Christ.", time: "Saturdays, 4:00 PM" },
+      { icon: "Heart", title: "Women's Fellowship", desc: "Equipping women of faith and virtue.", time: "Thursdays, 5:00 PM" },
+      { icon: "Megaphone", title: "Evangelism Outreach", desc: "Taking the gospel to the streets and nations.", time: "Saturdays, 9:00 AM" },
     ],
   },
 
@@ -141,10 +141,10 @@ export const DEFAULT_CONTENT: SiteContent = {
     title: "Our Branches Around the World",
     subtitle: "One family, many locations. Worship with us at a branch near you.",
     items: [
-      { country: "The Gambia", role: "Headquarters", address: "123 Kairaba Avenue, Banjul", contact: "+220 000 0000", time: "Sun · 9:00 AM", headquarters: true },
-      { country: "Sierra Leone", role: "Branch", address: "45 Wilkinson Road, Freetown", contact: "+232 000 0000", time: "Sun · 9:30 AM", headquarters: false },
-      { country: "Liberia", role: "Branch", address: "78 Tubman Blvd, Monrovia", contact: "+231 000 0000", time: "Sun · 10:00 AM", headquarters: false },
-      { country: "United Kingdom", role: "Branch", address: "12 Grace Street, London", contact: "+44 0000 000000", time: "Sun · 11:00 AM", headquarters: false },
+      { country: "The Gambia", role: "Headquarters", address: "123 Kairaba Avenue, Banjul", contact: "+220 000 0000", time: "Sun, 9:00 AM", headquarters: true },
+      { country: "Sierra Leone", role: "Branch", address: "45 Wilkinson Road, Freetown", contact: "+232 000 0000", time: "Sun, 9:30 AM", headquarters: false },
+      { country: "Liberia", role: "Branch", address: "78 Tubman Blvd, Monrovia", contact: "+231 000 0000", time: "Sun, 10:00 AM", headquarters: false },
+      { country: "United Kingdom", role: "Branch", address: "12 Grace Street, London", contact: "+44 0000 000000", time: "Sun, 11:00 AM", headquarters: false },
     ],
   },
 

@@ -197,7 +197,7 @@ function MessageDialog({
                   </a>
                 )}
                 <span>
-                  {fullDate(m.createdAt)} · <TimeAgo date={m.createdAt} />
+                  {fullDate(m.createdAt)} (<TimeAgo date={m.createdAt} />)
                 </span>
               </DialogDescription>
             </DialogHeader>

@@ -7,7 +7,7 @@ import { Play } from "lucide-react";
 import { VideoFrame } from "@/components/VideoFrame";
 import type { ImageAsset } from "@/features/content/schemas";
 import type { VideoEmbed } from "@/lib/embed";
-import { HERO_SIZES } from "@/lib/images";
+import { LIVE_POSTER_SIZES } from "@/lib/images";
 import { cn } from "@/utils/twMerge";
 
 /**
@@ -46,8 +46,7 @@ export function LivePlayer({
         src={poster.src}
         alt=""
         fill
-        // Same sizes as the hero: reuses the copy already downloaded for it.
-        sizes={HERO_SIZES}
+        sizes={LIVE_POSTER_SIZES}
         placeholder={poster.blurDataURL ? "blur" : "empty"}
         blurDataURL={poster.blurDataURL || undefined}
         className="object-cover opacity-50 transition duration-500 group-hover:scale-105 group-hover:opacity-40"

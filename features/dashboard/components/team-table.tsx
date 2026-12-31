@@ -23,7 +23,7 @@ function Person({ row }: { row: TeamRow }) {
         <div className="truncate font-medium">{row.name}</div>
         <div className="truncate text-xs text-muted-foreground">
           {ROLE_LABELS[row.role]}
-          {row.duty && ` · ${row.duty}`}
+          {row.duty && `, ${row.duty}`}
         </div>
       </div>
     </div>

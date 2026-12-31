@@ -47,7 +47,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                 <figcaption className="text-sm font-medium tracking-wide text-primary">— {verse.reference}</figcaption>
               </figure>
             )}
-            <p className="text-sm text-background/60">{site.name} · Website admin</p>
+            <p className="text-sm text-background/60">Website admin for {site.name}</p>
           </div>
         </div>
       </aside>

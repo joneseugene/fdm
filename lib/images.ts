@@ -25,11 +25,14 @@ export type ImagePreset = keyof typeof IMAGE_PRESETS;
 export const DEVICE_SIZES = [640, 750, 828, 1080, 1200, 1600, 1920, 2560];
 
 /**
- * The hero photo is full width on the home page. The sign-in page shows the
- * same photo (wide screens only) with the same sizes, so it reuses the copy
- * already cached by the browser and the CDN instead of fetching a new one;
- * on phones, where that panel is hidden, it asks for the tiniest copy.
+ * `sizes` for the hero photo where it appears, matching the width it is
+ * actually drawn at (so the browser downloads no more than it shows):
+ *  - home page hero: full width;
+ *  - sign-in page: the left panel, about 55% of wide screens (hidden on
+ *    phones, which then ask for the tiniest copy);
+ *  - live player poster: the player, at most 768px wide.
  */
 export const HERO_SIZES = "100vw";
-export const HERO_SIZES_SIGN_IN = "(min-width: 1024px) 100vw, 1px";
+export const HERO_SIZES_SIGN_IN = "(min-width: 1024px) 55vw, 1px";
+export const LIVE_POSTER_SIZES = "(min-width: 816px) 768px, calc(100vw - 2.5rem)";
 export const IMAGE_PRESET_NAMES = Object.keys(IMAGE_PRESETS) as [ImagePreset, ...ImagePreset[]];

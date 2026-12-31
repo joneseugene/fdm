@@ -32,7 +32,7 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
   const otherBranches = branches.items.filter((b) => !b.headquarters);
 
   return (
-    <LiveProvider embed={embed} title={`Live Service · ${site.shortName}`}>
+    <LiveProvider embed={embed} title={`${site.shortName} Live Service`}>
       <div className="min-h-screen bg-background">
         <Navbar
           name={site.name}

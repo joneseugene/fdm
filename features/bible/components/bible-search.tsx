@@ -179,7 +179,7 @@ export function BibleSearch({
                     <BookMarked className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="flex-1 font-medium">{b.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {b.chapters} chapter{b.chapters === 1 ? "" : "s"} · {b.testament === "OT" ? "Old" : "New"} Testament
+                      {b.chapters} chapter{b.chapters === 1 ? "" : "s"}, {b.testament === "OT" ? "Old" : "New"} Testament
                     </span>
                   </CommandPrimitive.Item>
                 ))}

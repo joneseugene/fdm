@@ -198,7 +198,7 @@ function ServicesForm() {
                 <SelectField name={`${path}.icon`} label="Icon" options={iconOptions} />
               </Row>
               <TextField name={`${path}.desc`} label="Description" multiline rows={2} />
-              <TextField name={`${path}.time`} label="When" placeholder="Sundays · 9:00 AM" />
+              <TextField name={`${path}.time`} label="When" placeholder="Sundays, 9:00 AM" />
             </>
           )}
         </ListField>
@@ -284,7 +284,7 @@ function BranchesForm() {
               <TextField name={`${path}.address`} label="Address" />
               <Row>
                 <TextField name={`${path}.contact`} label="Phone" />
-                <TextField name={`${path}.time`} label="Service time" placeholder="Sun · 9:00 AM" />
+                <TextField name={`${path}.time`} label="Service time" placeholder="Sun, 9:00 AM" />
               </Row>
               <SwitchField name={`${path}.headquarters`} label="Headquarters" description="Highlights this branch." />
             </>

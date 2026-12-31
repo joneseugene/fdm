@@ -41,7 +41,7 @@ export function SectionStatusList({ sections }: { sections: SectionRow[] }) {
                 <p className="truncate text-xs text-muted-foreground">
                   {s.status !== "live" && s.draftAt ? (
                     <>
-                      {s.status === "in_review" ? "Sent" : "Edited"} by {s.draftBy ?? "someone"} · <TimeAgo date={s.draftAt} />
+                      {s.status === "in_review" ? "Sent" : "Edited"} by {s.draftBy ?? "someone"}, <TimeAgo date={s.draftAt} />
                     </>
                   ) : s.publishedAt ? (
                     <>

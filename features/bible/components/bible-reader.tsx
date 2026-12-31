@@ -251,7 +251,7 @@ function ReaderView({
                   <span className="font-semibold">{t.short}</span>
                   <span className="ml-2 text-muted-foreground">
                     {t.name}
-                    {t.language !== "English" && ` · ${t.language}`}
+                    {t.language !== "English" && ` (${t.language})`}
                   </span>
                 </SelectItem>
               ))}
@@ -311,7 +311,8 @@ function ReaderView({
         {/* ---------- Title ---------- */}
         <div className="mb-10 text-center">
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            {book.testament === "OT" ? "Old Testament" : "New Testament"} · {translation.short}
+            {book.testament === "OT" ? "Old Testament" : "New Testament"}
+            <span className="ml-3 rounded-full bg-muted px-2 py-0.5 tracking-normal">{translation.short}</span>
           </p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{bookLabel(book, chapterNumber)}</h1>
           <p className="mt-1 font-display text-6xl leading-none font-semibold text-primary sm:text-7xl">{chapterNumber}</p>
@@ -396,8 +397,8 @@ function ReaderView({
         </article>
 
         <p className="mt-10 text-center text-xs text-muted-foreground">
-          {translation.name} · Public domain
-          {translation.id === "BSB" && " · Words of Jesus in red"}
+          {translation.name} (public domain)
+          {translation.id === "BSB" && <span className="block">Words of Jesus in red</span>}
         </p>
 
         {/* ---------- Previous / next ---------- */}

@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getSiteContent();
   return {
     metadataBase: new URL(serverEnv.APP_URL),
-    title: { default: site.seoTitle, template: `%s · ${site.shortName}` },
+    title: { default: site.seoTitle, template: `%s | ${site.shortName}` },
     description: site.seoDescription,
     applicationName: site.name,
     keywords: [site.name, site.shortName, "church", "ministry", "deliverance", "faith", site.headquarters].filter(Boolean),
