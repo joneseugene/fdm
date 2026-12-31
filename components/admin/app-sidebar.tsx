@@ -116,7 +116,7 @@ export function AppSidebar({ unreadMessages, inReview }: { unreadMessages: numbe
             <Image src={logo} alt="" className="h-7 w-auto group-data-[collapsible=icon]:h-6" priority />
           </span>
           <span className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-sm font-bold tracking-tight">FDMG</span>
+            <span className="truncate text-sm font-bold tracking-tight">FADM</span>
             <span className="truncate text-xs text-sidebar-foreground/60">{ROLE_LABELS[user.role]}</span>
           </span>
         </Link>

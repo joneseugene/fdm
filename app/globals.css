@@ -126,6 +126,14 @@
 .dashboard-body { transition: opacity 150ms; }
 body:has([data-pending]) .dashboard-body { opacity: 0.55; pointer-events: none; }
 
+/* Hero text: each change (New Year greeting ↔ usual text) fades up. */
+@keyframes hero-text-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-text-in { animation: hero-text-in 600ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hero-text-in { animation: none; } }
+
 /* Folding sidebar groups (Radix measures the content height). */
 @theme {
   --animate-collapsible-down: collapsible-down 180ms ease-out;

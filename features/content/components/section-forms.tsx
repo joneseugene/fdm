@@ -48,7 +48,7 @@ function SiteForm() {
       <Group title="Ministry">
         <Row>
           <TextField name="name" label="Full name" />
-          <TextField name="shortName" label="Short name" description="Used in the footer, e.g. FDMG." />
+          <TextField name="shortName" label="Short name" description="Used in the footer, e.g. FADM." />
         </Row>
         <TextField name="tagline" label="Tagline" description="Under the name in the top menu." />
         <TextField name="statement" label="Statement" multiline description="Shown in the footer." />

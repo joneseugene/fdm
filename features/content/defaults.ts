@@ -23,12 +23,12 @@ const img = ({ src, width, height, blurDataURL }: StaticImageData): ImageAsset =
   blurDataURL: blurDataURL ?? "",
 });
 
-const NAME = "Faith and Deliverance Ministries Global";
+const NAME = "Faith and Deliverance Ministries";
 
 export const DEFAULT_CONTENT: SiteContent = {
   site: {
     name: NAME,
-    shortName: "FDMG",
+    shortName: "FADM",
     tagline: "Faith · Deliverance · Transformation",
     statement:
       "A global family of believers pursuing faith, deliverance, and transformation through the power of Jesus Christ.",

@@ -3,6 +3,7 @@ import { ArrowRight, Mail, MapPin, Phone, Radio, type LucideIcon } from "lucide-
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { BibleSection } from "@/components/BibleSection";
+import { HeroText } from "@/components/HeroText";
 import { BranchCard } from "@/components/BranchCard";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -62,21 +63,8 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
 
           <div className="relative mx-auto w-full max-w-7xl px-4 py-32 sm:px-6">
             <div className="max-w-2xl">
-              {hero.badge && (
-                <span className="inline-flex items-center gap-2 rounded-full bg-primary/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary-foreground">
-                  <Radio className="h-3.5 w-3.5" /> {hero.badge}
-                </span>
-              )}
-
-              <h1 className="mt-6 font-display text-4xl font-semibold leading-tight text-background sm:text-5xl lg:text-6xl">
-                {hero.title}
-              </h1>
-
-              {hero.subtitle && (
-                <p className="mt-6 max-w-xl text-base leading-relaxed text-background/85 sm:text-lg">
-                  {hero.subtitle}
-                </p>
-              )}
+              {/* Alternates with a New Year greeting 1–7 January. */}
+              <HeroText badge={hero.badge} title={hero.title} subtitle={hero.subtitle} />
 
               <div className="mt-8 flex flex-wrap gap-3">
                 {hero.primaryCta && embedUrl && (

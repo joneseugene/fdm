@@ -43,7 +43,7 @@ export async function getSmtpView(): Promise<SmtpSettingsView> {
     port: v?.port ?? 465,
     user: v?.user ?? "",
     hasPassword: Boolean(v?.passwordEnc),
-    fromName: v?.fromName ?? "Faith and Deliverance Ministries Global",
+    fromName: v?.fromName ?? "Faith and Deliverance Ministries",
     fromEmail: v?.fromEmail ?? "",
     updatedAt: stored?.updatedAt ?? null,
   };

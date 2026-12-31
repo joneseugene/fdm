@@ -12,7 +12,7 @@ const MUTED = "#6B6157";
 const BORDER = "#ECE6DC";
 const CANVAS = "#FBF8F1";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const NAME = "Faith and Deliverance Ministries Global";
+const NAME = "Faith and Deliverance Ministries";
 
 type Content = {
   subject: string;
@@ -96,7 +96,7 @@ export function inviteEmail(p: {
   hoursValid: number;
 }) {
   return render({
-    subject: "Set up your FDMG website admin account",
+    subject: "Set up your FADM website admin account",
     preview: "Choose a password to activate your account.",
     heading: "You've been invited",
     paragraphs: [
@@ -137,7 +137,7 @@ export function changesRequestedEmail(p: { firstName: string; section: string; r
 
 export function testEmail() {
   return render({
-    subject: "Test email from the FDMG website",
+    subject: "Test email from the FADM website",
     preview: "Your email settings work.",
     heading: "Your email settings work",
     paragraphs: ["This test was sent from Admin > Email settings. Invitations and password resets will be sent the same way."],
