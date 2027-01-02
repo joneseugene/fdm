@@ -11,8 +11,9 @@ import { reviewNoteSchema, SECTION_KEYS, type ImageAsset } from "./schemas";
 import { DEVICE_SIZES } from "@/lib/images";
 import { recordActivity } from "@/server/activity";
 import { deleteDraft, draftAuthor, returnDraft, saveDraft } from "./server/drafts";
-import { resetSection, saveSection } from "./server/service";
-import { checkVideoLink, resolveLiveLink } from "./server/video";
+import { archivePreviousLive } from "./server/recordings";
+import { getSectionForEdit, resetSection, saveSection } from "./server/service";
+import { checkVideoLink, resolveLiveLink, resolveRecordingLinks } from "./server/video";
 
 /**
  * Editing a section:
@@ -26,7 +27,8 @@ const sectionKey = z.enum(SECTION_KEYS as [string, ...string[]]).transform((k) =
 const sectionInput = z.object({ key: sectionKey, data: z.unknown() });
 
 /** Section data as it will be stored: a pasted Facebook share link becomes the video link. */
-const prepare = (key: string, data: unknown) => (key === "live" ? resolveLiveLink(data) : Promise.resolve(data));
+const prepare = (key: string, data: unknown) =>
+  key === "live" ? resolveLiveLink(data) : key === "recordings" ? resolveRecordingLinks(data) : Promise.resolve(data);
 
 export const saveDraftAction = defineAction({
   permissions: ["content.edit"],
@@ -55,9 +57,18 @@ export const publishSectionAction = defineAction({
     const user = await assertPublish(key);
     // Whose draft (if any) this puts live, so their dashboard counts it.
     const authorId = await draftAuthor(key).catch(() => null);
+    // What was live before, so a replaced video is kept under Past services.
+    const before = key === "live" ? await getSectionForEdit("live").catch(() => null) : null;
     const saved = await saveSection(key, await prepare(key, data), user.id);
     await deleteDraft(key);
     await recordActivity({ actorId: user.id, action: "content.published", section: key, subjectId: authorId ?? undefined });
+    if (before) {
+      await archivePreviousLive(
+        { videoUrl: before.data.videoUrl, publishedAt: before.updatedAt },
+        saved as { videoUrl: string },
+        user.id,
+      );
+    }
     if (key === "hero") after(() => warmImage((saved as { image: ImageAsset }).image.src));
   },
   refresh: true,
@@ -99,9 +110,12 @@ export const resetSectionAction = defineAction({
 /** "Test link" on the live service form. Read-only: nothing is saved. */
 export const checkVideoLinkAction = defineAction({
   permissions: ["content.edit"],
-  input: z.object({ url: z.string().trim().min(1, "Paste a link first").max(2000) }),
-  handler: async ({ url }) => {
-    await assertSection("live");
+  input: z.object({
+    url: z.string().trim().min(1, "Paste a link first").max(2000),
+    section: z.enum(["live", "recordings"]).default("live"),
+  }),
+  handler: async ({ url, section }) => {
+    await assertSection(section);
     return checkVideoLink(url);
   },
 });

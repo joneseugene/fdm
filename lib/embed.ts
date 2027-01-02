@@ -135,6 +135,31 @@ export function needsLookup(url: string): boolean {
   return false;
 }
 
+/** One video (not a channel or Page, which change over time): can be kept as a recording. */
+export function isSingleVideo(url: string): boolean {
+  const kind = toVideoEmbed(url)?.kind;
+  return kind === "youtube-video" || kind === "facebook-video";
+}
+
+/** Why a link can't be a past-service recording; null when it's fine. */
+export function recordingUrlProblem(url: string): string | null {
+  const v = url.trim();
+  if (!v) return null;
+  const problem = videoUrlProblem(v);
+  if (problem) return problem;
+  if (needsLookup(v) && !/youtube/i.test(parse(v)?.hostname ?? "")) return null;
+  if (!isSingleVideo(v)) return "Use the link of one video (not a channel or Page). On Facebook or YouTube: Share → Copy link.";
+  return null;
+}
+
+/** A YouTube video's thumbnail; null for other links. */
+export function videoThumbnail(url: string): string | null {
+  const embed = toVideoEmbed(url);
+  if (embed?.kind !== "youtube-video") return null;
+  const id = embed.src.match(/\/embed\/([\w-]+)/)?.[1];
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+}
+
 /** Why a link can't be used; null when it's fine (or empty). */
 export function videoUrlProblem(url: string): string | null {
   const v = url.trim();

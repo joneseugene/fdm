@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone, Radio, type LucideIcon } from "lucide-react";
 
 import { ActivityCard } from "@/components/ActivityCard";
@@ -16,6 +17,8 @@ import { ServiceCard } from "@/components/ServiceCard";
 import { SocialIcon } from "@/components/SocialIcon";
 import { LivePlayer } from "@/components/LivePlayer";
 import type { SiteContent } from "@/features/content/schemas";
+import { RecordingGrid } from "@/features/recordings/components/recording-grid";
+import { PAST_SERVICES_PATH, sortRecordings } from "@/features/recordings/format";
 import { toVideoEmbed } from "@/lib/embed";
 import { HERO_SIZES } from "@/lib/images";
 import { cn } from "@/utils/twMerge";
@@ -25,8 +28,9 @@ import { cn } from "@/utils/twMerge";
  * only three small interactive islands (menu, live player, contact form).
  */
 export function HomePage({ content, year }: { content: SiteContent; year: number }) {
-  const { site, navigation, hero, live, about, services, scriptures, activities, branches, contact, socials } =
+  const { site, navigation, hero, live, recordings, about, services, scriptures, activities, branches, contact, socials } =
     content;
+  const latest = sortRecordings(recordings.items).slice(0, 6);
   const embed = live.visible && live.videoUrl ? toVideoEmbed(live.videoUrl) : null;
   const embedUrl = embed?.src ?? null;
   const otherBranches = branches.items.filter((b) => !b.headquarters);
@@ -102,6 +106,25 @@ export function HomePage({ content, year }: { content: SiteContent; year: number
               </div>
 
               {live.note && <p className="mt-6 text-center text-sm text-muted-foreground">{live.note}</p>}
+            </div>
+          </section>
+        )}
+
+        {recordings.visible && recordings.items.length > 0 && (
+          <section id="past-services" className="py-20 sm:py-28">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6">
+              <SectionHeader eyebrow={recordings.eyebrow} title={recordings.title} subtitle={recordings.subtitle} />
+              <RecordingGrid className="mt-12" recordings={latest} poster={hero.image} />
+              {recordings.items.length > latest.length && (
+                <div className="mt-10 text-center">
+                  <Link
+                    href={PAST_SERVICES_PATH}
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground shadow-soft transition-colors hover:border-primary/40"
+                  >
+                    See all {recordings.items.length} past services <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              )}
             </div>
           </section>
         )}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { videoUrlProblem } from "@/lib/embed";
+import { recordingUrlProblem, videoUrlProblem } from "@/lib/embed";
 import { SOCIAL_PLATFORM_IDS } from "./icons";
 
 /**
@@ -92,6 +92,39 @@ export const liveSchema = z.object({
       if (problem) ctx.addIssue({ code: "custom", message: problem });
     }),
   note: text(200),
+});
+
+/** A day, as the date picker gives it (YYYY-MM-DD). */
+const day = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date")
+  .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), "Pick a date");
+
+/** Past services people can watch again. Channels and Pages aren't one recording, so only video links. */
+export const RECORDINGS_MAX = 500;
+export const recordingSchema = z.object({
+  title: required(140),
+  date: day,
+  videoUrl: z
+    .string()
+    .trim()
+    .min(1, "Paste the video's link")
+    .superRefine((v, ctx) => {
+      const problem = recordingUrlProblem(v);
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
+    }),
+  speaker: text(100),
+  desc: text(400),
+});
+export type Recording = z.infer<typeof recordingSchema>;
+
+export const recordingsSchema = z.object({
+  visible,
+  ...header,
+  /** Replacing the live link files the old video here by itself. */
+  autoArchive: z.boolean(),
+  items: z.array(recordingSchema).max(RECORDINGS_MAX, `At most ${RECORDINGS_MAX}`),
 });
 
 export const aboutSchema = z.object({
@@ -193,6 +226,7 @@ export const SECTION_SCHEMAS = {
   hero: heroSchema,
   navigation: navigationSchema,
   live: liveSchema,
+  recordings: recordingsSchema,
   about: aboutSchema,
   services: servicesSchema,
   scriptures: scripturesSchema,
@@ -217,6 +251,11 @@ export const SECTION_META: Record<SectionKey, { label: string; description: stri
   navigation: { label: "Menu", description: "Links in the top menu and footer." },
   hero: { label: "Hero", description: "The first thing visitors see: headline, image and buttons.", anchor: "home" },
   live: { label: "Live service", description: "The Facebook or YouTube stream shown on the page.", anchor: "live" },
+  recordings: {
+    label: "Past services",
+    description: "Recorded services people can watch again. Filled in automatically when the live link changes.",
+    anchor: "past-services",
+  },
   about: { label: "About", description: "Who you are, highlights and the General Overseer.", anchor: "about" },
   services: { label: "Services", description: "Weekly services and meetings.", anchor: "services" },
   scriptures: { label: "Scriptures", description: "Bible verses shown on the page.", anchor: "quotes" },
@@ -232,6 +271,7 @@ export const ADMIN_SECTION_ORDER: SectionKey[] = [
   "navigation",
   "hero",
   "live",
+  "recordings",
   "about",
   "services",
   "scriptures",

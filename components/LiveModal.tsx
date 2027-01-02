@@ -35,12 +35,26 @@ export function LiveProvider({
   return (
     <LiveContext.Provider value={{ openLive, available: Boolean(embed) }}>
       {children}
-      {open && embed && <LiveModal embed={embed} title={title} onClose={() => setOpen(false)} />}
+      {open && embed && <PlayerModal embed={embed} title={title} onClose={() => setOpen(false)} />}
     </LiveContext.Provider>
   );
 }
 
-function LiveModal({ embed, title, onClose }: { embed: VideoEmbed; title: string; onClose: () => void }) {
+/**
+ * A video in a pop-up. Closes only with its close button (or Esc), so a
+ * stray click beside the video never stops it.
+ */
+export function PlayerModal({
+  embed,
+  title,
+  subtitle,
+  onClose,
+}: {
+  embed: VideoEmbed;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -60,12 +74,15 @@ function LiveModal({ embed, title, onClose }: { embed: VideoEmbed; title: string
           embed.kind === "facebook-page" ? "max-w-[500px]" : "max-w-3xl",
         )}
       >
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-semibold text-foreground">{title}</h3>
+            {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+          </div>
           <button
             onClick={onClose}
-            aria-label="Close live service"
-            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            aria-label="Close video"
+            className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>

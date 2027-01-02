@@ -74,6 +74,15 @@ export const DEFAULT_CONTENT: SiteContent = {
     note: "Streaming via Facebook Live",
   },
 
+  recordings: {
+    visible: true,
+    eyebrow: "Watch Again",
+    title: "Past Services",
+    subtitle: "Missed a service? Catch up on recent services and messages any time, wherever you are.",
+    autoArchive: true,
+    items: [],
+  },
+
   about: {
     visible: true,
     eyebrow: "About Us",

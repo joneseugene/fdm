@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SERVICE_ICON_NAMES, SOCIAL_PLATFORMS, SOCIAL_PLATFORM_IDS, ServiceIcon } from "../icons";
-import type { SectionKey } from "../schemas";
+import { RECORDINGS_MAX, type SectionKey } from "../schemas";
 import { ImageField, ListField, SelectField, SwitchField, TextField } from "./fields";
 import { LiveVideoField } from "./live-video-field";
+import { RecordingLinkField } from "./recording-link-field";
 
 function Group({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
@@ -139,6 +140,57 @@ function LiveForm() {
       <Group title="Video" description="Paste a link, check the preview, then publish.">
         <LiveVideoField name="videoUrl" />
         <TextField name="note" label="Note under the video" placeholder="Streaming live every Sunday at 9:00 AM" />
+      </Group>
+      <HeadingFields />
+    </>
+  );
+}
+
+/** "2027-01-04" → "Sun 4 Jan 2027" for the collapsed list rows. */
+const shortDate = (v: unknown) => {
+  const s = str(v);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+  return new Date(`${s}T12:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+};
+
+function RecordingsForm() {
+  return (
+    <>
+      <VisibleField />
+      <SwitchField
+        name="autoArchive"
+        label="Keep each live service automatically"
+        description="When you publish a new live link, the previous video is added here with its date. You can rename or remove it afterwards."
+      />
+      <Group
+        title="Recordings"
+        description="The website lists them newest first (by date), so their order here doesn't matter. The home page shows the latest six; all of them are on the Past services page."
+      >
+        <ListField
+          name="items"
+          itemNoun="recording"
+          max={RECORDINGS_MAX}
+          newItem={() => ({ title: "", date: new Date().toISOString().slice(0, 10), videoUrl: "", speaker: "", desc: "" })}
+          titleOf={(item) => [shortDate(item?.date), str(item?.title)].filter(Boolean).join(", ")}
+        >
+          {(path) => (
+            <>
+              <RecordingLinkField name={`${path}.videoUrl`} />
+              <TextField name={`${path}.title`} label="Title" placeholder="Sunday Service: Walking in Faith" />
+              <Row>
+                <TextField name={`${path}.date`} label="Date of the service" type="date" />
+                <TextField name={`${path}.speaker`} label="Preacher" placeholder="Primate Desmond T. Conteh" />
+              </Row>
+              <TextField name={`${path}.desc`} label="Short description" multiline rows={2} />
+            </>
+          )}
+        </ListField>
       </Group>
       <HeadingFields />
     </>
@@ -372,6 +424,7 @@ export const SECTION_FORMS: Record<SectionKey, () => ReactNode> = {
   navigation: NavigationForm,
   hero: HeroForm,
   live: LiveForm,
+  recordings: RecordingsForm,
   about: AboutForm,
   services: ServicesForm,
   scriptures: ScripturesForm,

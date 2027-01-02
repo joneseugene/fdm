@@ -186,6 +186,32 @@ export async function checkVideoLink(input: string): Promise<VideoCheck> {
   return { url, converted, kind: embed.kind, title: null, live: null };
 }
 
+/** A YouTube video's title (Facebook gives none without an app); null if unknown. */
+export async function videoTitle(url: string): Promise<string | null> {
+  return toVideoEmbed(url)?.kind === "youtube-video" ? checkYouTubeVideo(url) : null;
+}
+
+/** Share and short links in Past services become video links before saving (see resolveLiveLink). */
+export async function resolveRecordingLinks(data: unknown): Promise<unknown> {
+  const items = (data as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) return data;
+  const resolved = [];
+  for (const [index, item] of items.entries()) {
+    const url = (item as { videoUrl?: unknown } | null)?.videoUrl;
+    if (typeof url !== "string" || !needsLookup(url)) {
+      resolved.push(item);
+      continue;
+    }
+    try {
+      resolved.push({ ...(item as object), videoUrl: (await checkVideoLink(url)).url });
+    } catch (error) {
+      const message = error instanceof AppError ? error.message : "We couldn't open this link. Try again.";
+      throw AppError.validation(message, { [`items.${index}.videoUrl`]: [message] });
+    }
+  }
+  return { ...(data as object), items: resolved };
+}
+
 /**
  * Before the live section is saved: a share or short link is swapped for
  * the video link it points to, so pasting Facebook's "Copy link" just works

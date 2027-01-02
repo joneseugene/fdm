@@ -26,12 +26,12 @@ const KIND: Record<VideoKind, { label: string; how: string; tone: "good" | "note
   },
   "youtube-video": {
     label: "YouTube video",
-    how: "Shows this one video or stream. Paste the new link before each service — or use your channel link (youtube.com/@yourchurch) so it updates by itself.",
+    how: "Shows this one video or stream. Paste the new link before each service (the previous video is kept under Past services), or use your channel link (youtube.com/@yourchurch) so it updates by itself.",
     tone: "note",
   },
   "facebook-video": {
     label: "Facebook video",
-    how: "Shows this one video or stream. Facebook gives every live stream a new link, so paste the new one (Share → Copy link) before each service. The video must be Public.",
+    how: "Shows this one video or stream. Facebook gives every live stream a new link, so paste the new one (Share → Copy link) before each service. The video must be Public. When you publish a new link, the previous video is kept under Past services.",
     tone: "note",
   },
   "facebook-page": {

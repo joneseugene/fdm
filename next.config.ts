@@ -17,9 +17,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
 
   images: {
-    remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/media/**" }]
-      : [],
+    remotePatterns: [
+      ...(supabaseHost
+        ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/media/**" }]
+        : []),
+      // Thumbnails of YouTube recordings under Past services.
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+    ],
     // Uploaded files get new, random names on every upload and never change,
     // so optimized copies can be cached for a year.
     minimumCacheTTL: 60 * 60 * 24 * 365,

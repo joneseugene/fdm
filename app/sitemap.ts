@@ -2,7 +2,10 @@ import type { MetadataRoute } from "next";
 
 import { serverEnv } from "@/server/env";
 
-/** The public site is a single page; its sections are anchors on it. */
+/** The landing page (its sections are anchors on it) and the past services archive. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: new URL("/", serverEnv.APP_URL).toString(), changeFrequency: "weekly", priority: 1 }];
+  return [
+    { url: new URL("/", serverEnv.APP_URL).toString(), changeFrequency: "weekly", priority: 1 },
+    { url: new URL("/past-services", serverEnv.APP_URL).toString(), changeFrequency: "weekly", priority: 0.7 },
+  ];
 }
